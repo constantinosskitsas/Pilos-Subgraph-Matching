@@ -31,6 +31,7 @@ We kept all the functionalities of the framework and for mospecific details we r
 |Algorithm|Description|Execution code
 |:--------:|:------------:|:------------:
 |Pilos | the filtering method of Pilos | PL
+|Pilos (original implementation) | the first implementation of the same filter, kept for comparisons; same candidates as PL, slower | PLold
 To run without the offline spectral index comment #define EIGEN_INDEX
 in Line 49 in config.h
 ## Compile
@@ -58,7 +59,7 @@ timeout 600s ./SubgraphMatching.out -dataset dblp -qsize 32 -qnumber 1 -qprop G 
 |-dataset | dataset name|
 |-qsize | query size|
 |-qnumber | query number|
-|-filter | filter algorithm ,GQL,CFL,DPiso,PL|
+|-filter | filter algorithm ,GQL,CFL,DPiso,PL,PLold|
 |-num | number of matchings|
 |-SF | Save file name|
 

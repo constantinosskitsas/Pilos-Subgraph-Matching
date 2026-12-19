@@ -22,6 +22,7 @@
 #include "Experiments.h"
 #include "StudyPerformance.h"
 #include "KF/spectra.h"
+#include "KF/spectra_old.h"
 #include <cstring>
 #include <cstdlib>
 #define NANOSECTOSEC(elapsed_time) ((elapsed_time) / (double)1000000000)
@@ -188,7 +189,7 @@ matching_algo_outputs StudyPerformance::solveGraphQuery(matching_algo_inputs inp
     ui dsiz = 0;
     if (input_csr_file_path.empty())
     {
-        if (inputs.filter == "KF" ||  inputs.filter == "PLMT" || inputs.filter == "PL" || inputs.filter == "PLV" || inputs.filter == "PLC")
+        if (inputs.filter == "KF" ||  inputs.filter == "PLMT" || inputs.filter == "PL" || inputs.filter == "PLold" || inputs.filter == "PLV" || inputs.filter == "PLC")
         {
             data_graph->loadGraphFromFile(input_data_graph_file);
             data_graph->BuildLabelOffset();
@@ -298,6 +299,14 @@ matching_algo_outputs StudyPerformance::solveGraphQuery(matching_algo_inputs inp
         int alpha1 = stoi(alpha);
         int beta1 = stoi(beta);
         SpectralMatching(query_graph->getVerticesCount(), data_graph, query_graph, 2, candidates, candidates_count, EWeight, eigenVD1, alpha1, beta1, edge_matrix1, eigenQS);
+        input_engine_type = "LFTJVEQ";
+    }
+    else if (input_filter_type == "PLold")
+    {
+        // the original implementation of the same filter (matching/KF/spectra_old.cpp)
+        int alpha1 = stoi(alpha);
+        int beta1 = stoi(beta);
+        pilos_old::SpectralMatching(query_graph->getVerticesCount(), data_graph, query_graph, 2, candidates, candidates_count, EWeight, eigenVD1, alpha1, beta1, edge_matrix1, eigenQS);
         input_engine_type = "LFTJVEQ";
     }
     else if (input_filter_type == "PLV")
@@ -447,7 +456,7 @@ matching_algo_outputs StudyPerformance::solveGraphQuery(matching_algo_inputs inp
     size_t memory_cost_in_bytes = 0;
     if (input_filter_type == "PLV")
         memory_cost_in_bytes = BuildTable::computeMemoryCostInBytes(query_graph, candidates_count, edge_matrix);
-    else if (input_filter_type == "PL")
+    else if (input_filter_type == "PL" || input_filter_type == "PLold")
         memory_cost_in_bytes = BuildTable::computeMemoryCostInBytes(query_graph, candidates_count, edge_matrix);
     else if (input_filter_type != "CECI")
     {

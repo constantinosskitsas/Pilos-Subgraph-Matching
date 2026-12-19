@@ -2,6 +2,8 @@ set(SUBGRAPH_MATCHING_FILE_LIST
         KF/cs.h
         KF/spectra.cpp
         KF/spectra.h
+        KF/spectra_old.cpp
+        KF/spectra_old.h
         Experiments.cpp
         Experiments.h
         IO.cpp

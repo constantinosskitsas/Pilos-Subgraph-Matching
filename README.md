@@ -31,7 +31,7 @@ We kept all the functionalities of the framework and for mospecific details we r
 |Algorithm|Description|Execution code
 |:--------:|:------------:|:------------:
 |Pilos | the filtering method of Pilos | PL
-|Pilos (original implementation) | the first implementation of the same filter, kept for comparisons; same candidates as PL, slower | PLold
+|Pilos | the first implementation of the same filter, kept for comparisons; same candidates as PL, slower | PLold
 To run without the offline spectral index comment #define EIGEN_INDEX
 in Line 49 in config.h
 ## Compile

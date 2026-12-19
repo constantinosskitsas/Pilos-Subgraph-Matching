@@ -23,6 +23,11 @@ void MTcalc(Graph *data_graph, int degree, MatrixXcd &eigenVD);
 void MTcalc1(Graph *data_graph, int degree, MatrixXd &eigenVD);
 // void calcEigens1( SparseMatrix<double> M,int k,VectorXd &evalues);
 void calcEigens1(SparseMatrix<double> M, int k, VectorXd &evalues, int count);
+void calcEigensDense(const MatrixXd &D, int k, VectorXd &evalues, int count);
+int interlaceDecisionDense(MatrixXd &D, int n, int Eprun, const float *q, double delta);
+// local adjacency workspace of the eigenvalue refinement: -1 = edge, 0 = none
+typedef signed char LMCell;
+int interlaceDecisionLM(LMCell **LM, int n, int Eprun, const float *q, double delta);
 void MTEigCal(Graph *data_graph, int degree, MatrixXd &eigenVD, bool LE, int Eprun);
 void CompactADLEIG(Graph *data_graph, int degree, VectorXd &evalues, VertexID vertex, int depth, int Eprun, int oMax);
 void CompactADLEIGQS(Graph *data_graph, int degree, VectorXd &evalues, VertexID vertex, int depth, int Eprun, int oMax);

@@ -208,6 +208,11 @@ public:
         count = labels_offsets_[offset + 1] - labels_offsets_[offset];
         return neighbors_ + labels_offsets_[offset];
     }
+    // address read by getNeighborsByLabel(id, label, .), for software prefetching
+    const ui *labelOffsetAddress(const VertexID id, const LabelID label) const
+    {
+        return labels_offsets_ + (id * labels_count_ + label);
+    }
     void BuildLabelOffset()
     {
         size_t labels_offset_size = (size_t)vertices_count_ * labels_count_ + 1;

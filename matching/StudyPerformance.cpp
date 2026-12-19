@@ -23,6 +23,7 @@
 #include "StudyPerformance.h"
 #include "KF/spectra.h"
 #include <cstring>
+#include <cstdlib>
 #define NANOSECTOSEC(elapsed_time) ((elapsed_time) / (double)1000000000)
 #define BYTESTOMB(memory_cost) ((memory_cost) / (double)(1024 * 1024))
 // #define PRINT;
@@ -195,12 +196,15 @@ matching_algo_outputs StudyPerformance::solveGraphQuery(matching_algo_inputs inp
 
             eigenVD1 = new float *[dsiz];
             #ifdef EIGEN_INDEX 
-            for (ui i = 0; i < dsiz; ++i)
+            // One contiguous block of 30 values per data vertex (the filter reads at most
+            // 30 eigenvalues; formerly a separate 35-float allocation per vertex).
             {
-                eigenVD1[i] = new float[35];
+                const int eigCols = 30;
+                float *eigenStore = new float[(size_t)dsiz * eigCols];
+                for (ui i = 0; i < dsiz; ++i)
+                    eigenVD1[i] = eigenStore + (size_t)i * eigCols;
+                openData1(Experiments::datagraphEigenMatrix, eigenVD1, eigCols, dsiz);
             }
-
-            openData1(Experiments::datagraphEigenMatrix, eigenVD1);
             #endif
         }
         else
@@ -355,6 +359,24 @@ matching_algo_outputs StudyPerformance::solveGraphQuery(matching_algo_inputs inp
 
     end = std::chrono::high_resolution_clock::now();
     double filter_vertices_time_in_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
+
+    // Verification hook (off unless PILOS_DUMP is set): write the final sorted
+    // candidate sets and the filter time so that implementations can be compared exactly.
+    if (const char *dump_path = std::getenv("PILOS_DUMP"))
+    {
+        std::ofstream dump(dump_path);
+        dump << "filter_ns " << (long long)filter_vertices_time_in_ns << "\n";
+        for (ui u = 0; u < query_graph->getVerticesCount(); ++u)
+        {
+            dump << u << " " << candidates_count[u] << ":";
+            for (ui c = 0; c < candidates_count[u]; ++c)
+                dump << " " << candidates[u][c];
+            dump << "\n";
+        }
+        dump.close();
+        if (std::getenv("PILOS_FILTER_ONLY"))
+            std::exit(0);
+    }
 
     int sum = 0;
     outputs.candidate_count_sum = accumulate(candidates_count, candidates_count + query_graph->getVerticesCount(), sum);
